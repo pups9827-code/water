@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101218">
+  <meta name="push-api" content="">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="description" content="Учёт выпитой воды и дневной цели.">
+  <title>Трекер воды</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="dashboard" aria-labelledby="heading">
+      <header class="title-row">
+        <h1 id="heading">Вода сегодня</h1>
+        <time id="date"></time>
+      </header>
+
+      <div class="arena">
+        <div class="fighter-stage">
+          <div class="fighter">
+            <img id="fighterImage" src="assets/fighter.webp" width="505" height="800" alt="" draggable="false" fetchpriority="high">
+            <canvas id="waterCanvas" class="water-canvas" width="404" height="640" aria-hidden="true"></canvas>
+            <select id="volumePicker" class="native-picker" aria-label="Добавить выпитую воду в миллилитрах">
+              <option value="" selected disabled>Выбрать объём</option>
+              <option value="custom">Свой объём…</option>
+            </select>
+          </div>
+          <ol class="rounds" id="rounds" role="list" aria-label="Раунды дневной цели" hidden>
+            <li class="round" style="--edge: 97%"><span><strong></strong><small>Раунд 1</small></span></li>
+            <li class="round" style="--edge: 88%"><span><strong></strong><small>Раунд 2</small></span></li>
+            <li class="round" style="--edge: 53%"><span><strong></strong><small>Раунд 3</small></span></li>
+          </ol>
+        </div>
+      </div>
+
+      <label class="goal-button">
+        Цель
+        <select id="goalPicker" class="native-picker" aria-label="Дневная цель">
+          <option value="" selected disabled>Выбрать цель</option>
+          <option value="custom">Своя цель…</option>
+        </select>
+      </label>
+
+      <div class="summary" aria-live="polite">
+        <div class="summary-head">
+          <div class="quantity"><strong id="total">0</strong><span> / <span id="goal">2 000</span> мл</span></div>
+          <span class="percent" id="percent">0%</span>
+        </div>
+        <div class="progress" aria-hidden="true"><div id="progressBar"></div></div>
+        <div class="summary-foot">
+          <span id="remaining">Осталось 2 000 мл</span>
+          <button type="button" id="undo" class="undo" disabled><span aria-hidden="true">↶</span> Отменить</button>
+        </div>
+      </div>
+
+      <button type="button" class="reminders" id="reminderOpen" aria-haspopup="dialog">
+        <span class="reminder-icon" aria-hidden="true">◷</span>
+        <span>Напоминания <small id="reminderSummary">Выключены</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
+
+      <details class="history" id="historyCard">
+        <summary id="historyTitle">
+          <span class="reminder-icon history-icon" aria-hidden="true"></span>
+          <span>Последние 7 дней</span>
+          <span class="history-mini" id="historyMini" aria-hidden="true"></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </summary>
+        <div class="history-content">
+          <p class="history-goal" id="historyGoal"></p>
+          <ol class="history-days" id="historyDays" role="list"></ol>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <dialog class="goal-complete" id="goalComplete" aria-labelledby="goalCompleteTitle" aria-describedby="goalCompleteRound goalCompleteResult">
+    <span class="goal-complete-wave" aria-hidden="true"></span>
+    <div class="goal-complete-card">
+      <p class="goal-complete-round" id="goalCompleteRound">РАУНД 3 ЗАВЕРШЁН</p>
+      <h2 id="goalCompleteTitle">Цель выполнена</h2>
+      <p class="goal-complete-result" id="goalCompleteResult"></p>
+      <button type="button" class="primary" id="goalCompleteDone" autofocus>Готово</button>
+    </div>
+  </dialog>
+
+  <dialog id="custom" aria-labelledby="customTitle">
+    <form class="modal" id="customForm">
+      <header class="modal-head">
+        <h2 id="customTitle">Сколько выпито?</h2>
+        <button type="button" class="icon-btn" data-close="custom" aria-label="Закрыть">×</button>
+      </header>
+      <label for="customInput">Объём, мл</label>
+      <input id="customInput" type="number" inputmode="numeric" min="1" max="5000" step="1" placeholder="Например, 250" required autofocus>
+      <button type="submit" class="primary">Добавить воду</button>
+    </form>
+  </dialog>
+
+  <dialog id="goalDialog" aria-labelledby="goalTitle">
+    <form class="modal" id="goalForm">
+      <header class="modal-head">
+        <h2 id="goalTitle">Дневная цель</h2>
+        <button type="button" class="icon-btn" data-close="goalDialog" aria-label="Закрыть">×</button>
+      </header>
+      <label for="goalInput">Сколько воды в день, мл</label>
+      <input id="goalInput" type="number" inputmode="numeric" min="250" max="10000" step="1" required>
+      <button type="submit" class="primary">Сохранить цель</button>
+    </form>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form class="modal" id="settingsForm">
+      <header class="modal-head">
+        <h2 id="settingsTitle">Напоминания</h2>
+        <button type="button" class="icon-btn" data-close="settings" aria-label="Закрыть">×</button>
+      </header>
+      <label class="switch-row" for="reminderToggle">
+        Напоминания
+        <input id="reminderToggle" type="checkbox" role="switch">
+      </label>
+      <label for="interval">Интервал</label>
+      <select id="interval">
+        <option value="30">Каждые 30 минут</option>
+        <option value="60">Каждый час</option>
+        <option value="90">Каждые 1,5 часа</option>
+        <option value="120">Каждые 2 часа</option>
+        <option value="180">Каждые 3 часа</option>
+      </select>
+      <p class="hint" id="pushHint" aria-live="polite">Напоминания работают, пока страница открыта.</p>
+      <button type="submit" class="primary" id="reminderSave">Сохранить</button>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
