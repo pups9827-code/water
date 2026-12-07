@@ -57,8 +57,8 @@
       </div>
 
       <button type="button" class="reminders" id="reminderOpen" aria-haspopup="dialog">
-        <span class="reminder-icon" aria-hidden="true">◷</span>
-        <span>Напоминания <small id="reminderSummary">Выключены</small></span>
+        <span class="reminder-icon" aria-hidden="true">⚙</span>
+        <span>Настройки <small id="reminderSummary">Напоминания выключены</small></span>
         <span class="chevron" aria-hidden="true">›</span>
       </button>
 
@@ -114,9 +114,13 @@
   <dialog id="settings" aria-labelledby="settingsTitle">
     <form class="modal" id="settingsForm">
       <header class="modal-head">
-        <h2 id="settingsTitle">Напоминания</h2>
+        <h2 id="settingsTitle">Настройки</h2>
         <button type="button" class="icon-btn" data-close="settings" aria-label="Закрыть">×</button>
       </header>
+      <button type="button" class="fighter-setting" id="fighterOpen" aria-haspopup="dialog">
+        <span>Боец <small id="fighterName">Чарльз Оливейра</small></span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
       <label class="switch-row" for="reminderToggle">
         Напоминания
         <input id="reminderToggle" type="checkbox" role="switch">
@@ -132,6 +136,16 @@
       <p class="hint" id="pushHint" aria-live="polite">Напоминания работают, пока страница открыта.</p>
       <button type="submit" class="primary" id="reminderSave">Сохранить</button>
     </form>
+  </dialog>
+  <dialog id="fighterDialog" aria-labelledby="fighterTitle">
+    <div class="modal">
+      <header class="modal-head">
+        <h2 id="fighterTitle">Выбор бойца</h2>
+        <button type="button" class="icon-btn" data-close="fighterDialog" aria-label="Закрыть" autofocus>×</button>
+      </header>
+      <div class="fighter-options" id="fighterOptions"></div>
+      <p class="hint" id="fighterMessage" role="status" hidden></p>
+    </div>
   </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
